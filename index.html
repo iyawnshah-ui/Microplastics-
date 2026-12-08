@@ -1,0 +1,633 @@
+<title>Beyond Micro App</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700;800&family=Poppins:ital,wght@0,400;0,500;0,600;1,400&display=swap">
+<style>
+/* VOICE a real medical-lab companion app, shown to STEAM Tank judges
+   IDEA the Beyond Micro kit's journey: vial BM-004 from clinic to lab to results, inside a phone
+   PICTURE the live app itself: navy sample card with the vial, results number over polymer bars, tracking timeline
+   COLOUR navy stage #0B2540, ice app ground #F3F8FA, navy #0D4F94, teal #097A72, cyan #2CD6D6
+   TYPE Montserrat (the deck's display face) + Poppins (the deck's text face)
+   LAYOUT laptop: presenter panel left, phone right; phone: the app fills the screen */
+:root{color-scheme:light;--stage:#0B2540;--navy:#0D4F94;--ink:#0B2540;--teal:#097A72;--cyan:#2CD6D6;--aqua:#E6FAFA;--ice:#F3F8FA;--card:#FFFFFF;--line:#DCE7EC;--soft:#526377;--mute:#7C8D9E}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--stage);color:var(--ink);font:15px/1.5 'Poppins',system-ui,sans-serif;overflow:hidden;-webkit-font-smoothing:antialiased}
+h1,h2,h3,p,dl,dd{margin:0}
+[hidden]{display:none!important}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;padding:0;text-align:inherit}
+button:focus-visible,summary:focus-visible{outline:3px solid var(--cyan);outline-offset:2px}
+.stage{height:100%;display:flex;align-items:center;justify-content:center;gap:clamp(32px,5vw,72px);padding-block:24px;padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.side{width:340px;flex:none;color:#DCE9F4;display:grid;gap:18px}
+.brand{display:flex;align-items:center;gap:12px}
+.word{font-family:'Montserrat',sans-serif;font-weight:800;letter-spacing:-.02em}
+.word .b{color:var(--teal)}
+.word .m{color:var(--navy)}
+.side .word{font-size:30px}
+.side .word .b{color:#3FD3C4}
+.side .word .m{color:#fff}
+.slogan{font-style:italic;color:#9FE7E7;font-size:16px}
+.side p{font-size:15px;color:#B9CADB}
+.panel{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);border-radius:18px;padding:16px;display:grid;gap:10px}
+.panel h3{font:700 14px 'Montserrat',sans-serif;color:#fff}
+.jump{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.jump button{background:rgba(255,255,255,.08);border-radius:10px;padding:9px 12px;color:#E8F1F8;font-size:14px}
+.jump button:hover{background:rgba(255,255,255,.14)}
+.jump button[aria-current=true]{background:var(--cyan);color:var(--ink);font-weight:600}
+.side .fine{font-size:13px;color:#93A9BF}
+.phwrap{position:relative;flex:none;width:calc(414px * var(--s,1));height:calc(868px * var(--s,1))}
+.phone{position:absolute;left:0;top:0;width:414px;height:868px;transform:scale(var(--s,1));transform-origin:0 0;background:#06121F;border-radius:60px;padding:12px;box-shadow:0 0 0 2px #1F3B57,0 30px 60px rgba(0,0,0,.35)}
+.screen{position:relative;width:100%;height:100%;border-radius:48px;overflow:hidden;background:var(--ice);display:flex;flex-direction:column}
+.island{position:absolute;top:11px;left:50%;width:120px;height:34px;margin-left:-60px;background:#06121F;border-radius:20px;z-index:6}
+.sbar{flex:none;height:50px;display:flex;align-items:center;justify-content:space-between;padding:6px 32px 0 36px;font:600 15px 'Poppins',sans-serif}
+.homebar{position:absolute;bottom:8px;left:50%;width:134px;height:5px;margin-left:-67px;border-radius:3px;background:var(--ink);opacity:.85}
+.top{flex:none;display:flex;align-items:center;gap:8px;min-height:56px;padding:4px 16px 8px 20px}
+.ttl{font:700 21px/1.2 'Montserrat',sans-serif;letter-spacing:-.01em;flex:1}
+.logo{display:flex;align-items:center;gap:9px;flex:1}
+.logo .word{font-size:19px}
+.ib{position:relative;flex:none;width:42px;height:42px;border-radius:13px;display:grid;place-items:center;background:#fff;box-shadow:0 1px 2px rgba(11,37,64,.08)}
+.bdot{position:absolute;top:9px;right:10px;width:10px;height:10px;border-radius:50%;background:var(--cyan);border:2px solid #fff}
+.view{flex:1;overflow-y:auto;overflow-x:hidden;padding:6px 20px 24px;scrollbar-width:none;overscroll-behavior:contain}
+.view::-webkit-scrollbar{display:none}
+.stack{display:grid;gap:14px}
+.h1{font:800 27px/1.12 'Montserrat',sans-serif;letter-spacing:-.02em}
+.h1.sm{font-size:24px}
+.h2{font:700 17px/1.3 'Montserrat',sans-serif}
+.h2b{font:800 20px/1.2 'Montserrat',sans-serif;letter-spacing:-.01em}
+.h3{font:700 15px/1.3 'Montserrat',sans-serif}
+.muted{color:var(--soft);font-size:14px;line-height:1.45}
+.muted.sm{font-size:13px}
+.lbl{font-size:13px;font-weight:500;color:var(--soft)}
+.hello .muted{margin-top:4px}
+.card{background:var(--card);border-radius:20px;padding:16px;box-shadow:0 1px 2px rgba(11,37,64,.06),0 6px 20px rgba(11,37,64,.06);display:grid;gap:10px;width:100%;text-align:left}
+.lrow{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.chip{display:inline-flex;align-items:center;gap:7px;padding:4px 11px;border-radius:999px;font-size:13px;font-weight:600;white-space:nowrap}
+.chip .dot{width:8px;height:8px;border-radius:50%;background:currentColor}
+.chip.ok{background:#DDF5F1;color:#06635C}
+.chip.run{background:#DCF5FA;color:#0B5F7A}
+.chip.wait{background:#E6EEF7;color:#0D4F94}
+.chip.dk{background:rgba(255,255,255,.14);color:#fff}
+.chip.dk.ok .dot{background:#3FD3C4}
+.chip.dk.run .dot{background:var(--cyan)}
+.chip.dk.wait .dot{background:#A9C4E2}
+.sim{display:inline-flex;align-items:center;padding:3px 9px;border-radius:8px;background:#FFF0E6;color:#9A3A0A;font-size:13px;font-weight:600;white-space:nowrap}
+.btn{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;min-height:48px;border-radius:14px;font-weight:600;font-size:15px;text-align:center}
+.btn.pri{background:var(--navy);color:#fff}
+.btn.pri:hover{background:#0B4683}
+.btn.light{background:#fff;color:var(--navy)}
+.btn.out{background:#fff;color:var(--ink);border:1.5px solid var(--line)}
+.btn:active,.qab:active,.acard:active,.lat:active,.cta:active{transform:scale(.985)}
+.ico{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;background:var(--aqua);color:var(--teal);flex:none}
+.ico.teal{background:var(--teal);color:#fff}
+.ico.big{width:60px;height:60px;border-radius:18px}
+.hero{background:var(--navy);color:#fff;border-radius:24px;padding:18px;display:grid;gap:10px}
+.hrow{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.hl{font-size:13px;color:#BFD6EE}
+.hid{font:800 34px/1.1 'Montserrat',sans-serif;letter-spacing:-.01em;margin:2px 0 10px}
+.vial{flex:none;margin:2px 4px 0 0}
+.prog{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px;margin-top:2px}
+.prog i{height:6px;border-radius:3px;background:rgba(255,255,255,.2)}
+.prog i.on{background:var(--cyan)}
+.prog i.now{background:linear-gradient(90deg,var(--cyan) 50%,rgba(255,255,255,.2) 50%)}
+.lat .lrow2{display:flex;align-items:flex-end;justify-content:space-between;gap:12px}
+.lv{font:800 34px/1 'Montserrat',sans-serif;color:var(--navy);letter-spacing:-.02em}
+.unit{font-size:14px;color:var(--soft);font-weight:500}
+.qa{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.qab{background:#fff;border-radius:18px;padding:14px;display:grid;gap:2px;justify-items:start;box-shadow:0 1px 2px rgba(11,37,64,.06),0 6px 20px rgba(11,37,64,.06)}
+.qab .ico{margin-bottom:8px}
+.qt{font:700 15px 'Montserrat',sans-serif}
+.qs{font-size:13px;color:var(--soft);line-height:1.35}
+.comm{grid-template-columns:auto minmax(0,1fr);align-items:center;gap:12px;background:#E9F8F6}
+.foot{display:flex;gap:8px;align-items:flex-start;font-size:13px;color:var(--soft);padding:0 4px}
+.foot svg{flex:none;margin-top:2px}
+.tid{font:800 28px/1.1 'Montserrat',sans-serif;letter-spacing:-.01em}
+.bc{width:100%;height:46px;display:block;margin-top:2px}
+.bcid{font-size:13px;font-weight:600;letter-spacing:.3em;text-align:center;color:var(--soft)}
+.meta{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 14px;padding-top:12px;border-top:1px solid var(--line)}
+.meta div{display:grid;gap:1px}
+.meta dt{font-size:13px;color:var(--soft)}
+.meta dd{font-size:14px;font-weight:500;line-height:1.35}
+.tl{list-style:none;margin:4px 0 0;padding:0}
+.tl li{position:relative;display:grid;grid-template-columns:28px minmax(0,1fr);gap:12px;padding-bottom:18px}
+.tl li::before{content:"";position:absolute;left:13px;top:30px;bottom:2px;width:2px;background:var(--line)}
+.tl li.done::before{background:var(--teal)}
+.tl li:last-child{padding-bottom:4px}
+.tl li:last-child::before{display:none}
+.mk{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;border:2px solid var(--line);background:#fff;color:#fff}
+.tl li.done .mk{background:var(--teal);border-color:var(--teal)}
+.tl li.now .mk{border-color:var(--cyan);animation:pulse 1.8s ease-out infinite}
+.tl li.now .mk::after{content:"";width:10px;height:10px;border-radius:50%;background:var(--cyan)}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(44,214,214,.55)}70%{box-shadow:0 0 0 10px rgba(44,214,214,0)}100%{box-shadow:0 0 0 0 rgba(44,214,214,0)}}
+.st{font-weight:600;font-size:15px;line-height:1.3}
+.tl li:not(.done):not(.now) .st{color:#6A7B8C}
+.sd{font-size:13px;color:var(--soft);line-height:1.4}
+.swh{font-size:13px;font-weight:600;color:var(--teal);margin-top:2px}
+.swh.est{color:#0B5F7A;font-weight:500}
+.note{display:grid;grid-template-columns:20px minmax(0,1fr);gap:10px;align-items:start;font-size:13px;line-height:1.45;color:var(--soft);background:#EAF2F6;border-radius:14px;padding:12px 14px}
+.note svg{color:var(--navy);margin-top:1px}
+.note b{color:var(--ink);font-weight:600}
+.bigrow{display:flex;align-items:flex-end;gap:10px;margin-top:2px}
+.big{font:800 68px/.9 'Montserrat',sans-serif;letter-spacing:-.03em;color:var(--navy)}
+.bigrow .unit{line-height:1.25;padding-bottom:4px}
+.delta{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px;align-items:start;background:#EEF7F6;border-radius:12px;padding:10px 12px;font-size:13px;color:var(--soft);line-height:1.45}
+.dv{font:800 16px/1.3 'Montserrat',sans-serif;color:var(--teal);white-space:nowrap}
+.seg{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);background:#E8F0F4;border-radius:12px;padding:3px}
+.seg button{min-height:38px;border-radius:9px;font-size:14px;font-weight:500;color:var(--soft);text-align:center}
+.seg button[aria-pressed=true]{background:#fff;color:var(--ink);font-weight:600;box-shadow:0 1px 3px rgba(11,37,64,.12)}
+.seg.dark{background:rgba(255,255,255,.08)}
+.seg.dark button{color:#B9CADB}
+.seg.dark button[aria-pressed=true]{background:var(--cyan);color:var(--ink)}
+.bars{display:grid;gap:12px;margin-top:4px}
+.bar{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:3px 10px;align-items:baseline}
+.nm{font-size:14px;font-weight:500;line-height:1.3}
+.nm small{font-size:13px;color:var(--soft);font-weight:600;margin-left:4px}
+.v{font:700 14px 'Montserrat',sans-serif;white-space:nowrap}
+.v small,.hv small{font:500 13px 'Poppins',sans-serif;color:var(--soft)}
+.tr{grid-column:1/-1;height:10px;border-radius:5px;background:#EAF2F5;overflow:hidden}
+.fl{height:100%;border-radius:5px;background:var(--teal);transition:width .45s ease}
+.ai{grid-column:1/-1;font-size:13px;color:var(--soft)}
+.det{display:block}
+.det summary{list-style:none;display:flex;align-items:center;justify-content:space-between;gap:10px;cursor:pointer}
+.det summary::-webkit-details-marker{display:none}
+.det summary svg{flex:none;color:var(--soft);transition:transform .2s}
+.det[open] summary svg{transform:rotate(90deg)}
+.calc{display:grid;margin-top:10px}
+.calc div{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-top:1px solid var(--line);font-size:14px}
+.calc dt{color:var(--soft)}
+.calc dd{font-weight:600;text-align:right}
+.fx{margin-top:10px;font:600 14px/1.6 'Montserrat',sans-serif;color:var(--navy);background:var(--aqua);border-radius:12px;padding:10px 12px}
+.empty{justify-items:center;text-align:center;padding:28px 18px}
+.lh{padding:0;overflow:hidden;gap:0}
+.scene{height:158px;background:var(--aqua)}
+.scene svg,.ahero svg{width:100%;height:100%;display:block}
+.lhx{padding:14px 16px 16px;display:grid;gap:6px}
+.alist{display:grid;gap:10px}
+.acard,.cta{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:12px;background:#fff;border-radius:18px;padding:12px 12px 12px 14px;box-shadow:0 1px 2px rgba(11,37,64,.06),0 6px 20px rgba(11,37,64,.06)}
+.cta{background:#E9F8F6}
+.acard>svg,.cta>svg{color:var(--mute)}
+.atx{display:grid;gap:2px}
+.at{font:700 15px/1.3 'Montserrat',sans-serif}
+.al{font-size:13px;color:var(--soft);line-height:1.4;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.am{font-size:13px;color:var(--mute)}
+.am b{color:var(--teal);font-weight:600}
+.ahero{height:150px;border-radius:20px;overflow:hidden;background:var(--aqua)}
+.art p{font-size:15px;line-height:1.6}
+.art .lead{font-size:16px;font-weight:500;line-height:1.5}
+.art .am,.art .src{font-size:13px;line-height:1.45;color:var(--soft)}
+.art .note{font-size:13px;line-height:1.45}
+.qs{gap:16px}
+.qq{display:grid;gap:8px}
+.q{font-weight:600;font-size:15px;line-height:1.35}
+.opts{display:flex;flex-wrap:wrap;gap:8px}
+.opts button{min-height:40px;padding:0 14px;border-radius:999px;border:1.5px solid var(--line);background:#fff;font-size:14px}
+.opts button:hover{border-color:#9FC3D4}
+.opts button[aria-pressed=true]{background:var(--navy);border-color:var(--navy);color:#fff;font-weight:500}
+.ring{position:relative;display:grid;grid-template-columns:76px minmax(0,1fr);gap:14px;align-items:center}
+.rn{position:absolute;left:0;top:0;width:76px;height:76px;display:grid;place-items:center;font:800 19px 'Montserrat',sans-serif}
+.tip{display:grid;grid-template-columns:40px minmax(0,1fr);gap:12px;padding-top:12px;border-top:1px solid var(--line)}
+.tt{font-weight:600;font-size:15px;line-height:1.35;margin-bottom:2px}
+.tag{display:inline-block;vertical-align:2px;margin-left:8px;font-size:13px;font-weight:600;line-height:1;padding:4px 8px;border-radius:6px;background:#DDF5F1;color:#06635C;white-space:nowrap}
+.tag.lc{background:#E6EEF7;color:var(--navy)}
+.done{border-top:1px solid var(--line);padding-top:12px;display:grid;gap:6px}
+.dn{display:flex;gap:8px;align-items:center;font-size:14px}
+.dn svg{color:var(--teal);flex:none}
+.user{grid-template-columns:auto minmax(0,1fr);align-items:center;gap:14px}
+.user .chip{margin-top:6px}
+.av{width:58px;height:58px;border-radius:50%;background:var(--navy);color:#fff;display:grid;place-items:center;font:800 20px 'Montserrat',sans-serif}
+.fig{position:relative;height:200px;margin:2px -4px 0}
+.fig svg{position:absolute;inset:0}
+.fig text{font-family:'Poppins',sans-serif;font-size:13px;fill:#526377}
+.fig .pv{font-family:'Montserrat',sans-serif;font-weight:700;fill:#0B2540;paint-order:stroke;stroke:#fff;stroke-width:4px}
+.fig .pv.on{fill:#097A72}
+.fig .xl{font-weight:600;fill:#0B2540}
+.hist{display:grid}
+.hrow2{display:grid;grid-template-columns:auto minmax(0,1fr) auto 62px;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--line)}
+.hid2,.hv{font:700 14px 'Montserrat',sans-serif;white-space:nowrap}
+.hrow2 .tag{justify-self:end;margin:0}
+.pref{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:8px 0;border-top:1px solid var(--line);font-size:15px}
+.sw{position:relative;flex:none;width:46px;height:28px;border-radius:14px;background:#C9D6DE;transition:background .2s}
+.sw::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.2);transition:transform .2s}
+.sw[aria-checked=true]{background:var(--teal)}
+.sw[aria-checked=true]::after{transform:translateX(18px)}
+.tabs{flex:none;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));background:#fff;border-top:1px solid var(--line);padding:8px 6px 28px}
+.tabs button{display:grid;justify-items:center;gap:3px;padding:6px 0;color:#7C8D9E;font-size:13px;font-weight:500;text-align:center;border-radius:12px}
+.tabs button[aria-current=page]{color:var(--navy);font-weight:600}
+.tabs button[aria-current=page] svg{color:var(--teal)}
+.toast{position:absolute;left:16px;right:16px;top:56px;z-index:7;display:flex;align-items:center;gap:10px;background:var(--ink);color:#fff;border-radius:14px;padding:12px 14px;font-size:14px;box-shadow:0 12px 30px rgba(6,18,31,.3);animation:drop .3s ease-out}
+.toast svg{color:var(--cyan);flex:none}
+@keyframes drop{from{transform:translateY(-12px);opacity:0}to{transform:none;opacity:1}}
+@media(max-width:899px){.side{display:none}}
+@media(max-width:600px){
+body{background:var(--ice)}
+.stage{display:block;height:100%;padding:0}
+.phwrap{width:100%;height:100%}
+.phone{position:relative;width:100%;height:100%;transform:none;border-radius:0;padding:0;box-shadow:none;background:var(--ice)}
+.screen{border-radius:0;padding-top:env(safe-area-inset-top,0px);padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inset-right,0px)}
+.sbar,.island,.homebar{display:none}
+.top{padding-top:10px}
+.tabs{padding-bottom:calc(8px + env(safe-area-inset-bottom,0px))}
+.toast{top:calc(12px + env(safe-area-inset-top,0px))}
+}
+@media(prefers-reduced-motion:reduce){.tl li.now .mk,.toast{animation:none}.fl,.sw,.sw::after{transition:none}}
+</style>
+
+<div class="stage">
+  <aside class="side" aria-label="Presenter controls">
+    <div class="brand">
+      <svg width="40" height="40" viewBox="0 0 30 30" aria-hidden="true"><circle cx="15" cy="15" r="14" fill="#2CD6D6"/><circle cx="10" cy="11" r="3" fill="#0B2540"/><circle cx="19" cy="9" r="1.8" fill="#fff"/><circle cx="20" cy="18" r="3.6" fill="#0D4F94"/><circle cx="11" cy="20" r="2" fill="#fff"/></svg>
+      <span class="word"><span class="b">Beyond</span> <span class="m">Micro</span></span>
+    </div>
+    <p class="slogan">Small particles. Big impact. Real solutions.</p>
+    <p>Interactive prototype for STEAM Tank. Tap through the app, or use these controls while you present.</p>
+    <div class="panel">
+      <h3>Sample status</h3>
+      <div class="seg dark" id="sideStatus" role="group" aria-label="Sample status">
+        <button data-status="awaiting">Awaiting</button><button data-status="processing">Processing</button><button data-status="results">Results</button>
+      </div>
+    </div>
+    <div class="panel">
+      <h3>Jump to screen</h3>
+      <div class="jump" id="jump">
+        <button data-go="home">Home</button><button data-go="track">Tracking</button><button data-go="results">Results</button><button data-go="learn">Learn</button><button data-go="guide">Guidance</button><button data-go="profile">Profile</button>
+      </div>
+    </div>
+    <p class="fine">All results are simulated. Beyond Micro is a student concept, not a validated medical test, and it collects no real blood or health data.</p>
+  </aside>
+
+  <div class="phwrap" id="phwrap">
+    <div class="phone">
+      <div class="screen">
+        <div class="island" aria-hidden="true"></div>
+        <div class="sbar" aria-hidden="true">
+          <span>9:41</span>
+          <svg width="68" height="12" viewBox="0 0 68 12"><g fill="#0B2540"><rect x="0" y="8" width="3" height="4" rx="1"/><rect x="5" y="6" width="3" height="6" rx="1"/><rect x="10" y="3" width="3" height="9" rx="1"/><rect x="15" y="0" width="3" height="12" rx="1"/></g><path d="M25 4.5a9 9 0 0 1 12 0M27.5 7a5 5 0 0 1 7 0M30 9.6a1.5 1.5 0 0 1 2 0" stroke="#0B2540" stroke-width="1.6" fill="none" stroke-linecap="round"/><rect x="42" y="1" width="22" height="10" rx="3" fill="none" stroke="#0B2540" stroke-opacity=".5"/><rect x="44" y="3" width="16" height="6" rx="1.5" fill="#0B2540"/><rect x="65" y="4" width="2" height="4" rx="1" fill="#0B2540" fill-opacity=".5"/></svg>
+        </div>
+        <header class="top" id="top"></header>
+        <main class="view" id="view"></main>
+        <nav class="tabs" id="tabs" aria-label="Main"></nav>
+        <div class="homebar" aria-hidden="true"></div>
+        <div class="toast" id="toast" role="status" hidden></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+{
+const $ = s => document.querySelector(s);
+const C = '#2CD6D6', T = '#097A72', N = '#0D4F94';
+
+const I = {
+  home:'<path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',
+  truck:'<path d="M2 6h12v10H2zM14 9h4.5L22 12.5V16h-8z"/><circle cx="6" cy="17.5" r="1.8"/><circle cx="17.5" cy="17.5" r="1.8"/>',
+  flask:'<path d="M9 3h6M10 3v6.5L4.6 18.6A1.6 1.6 0 0 0 6 21h12a1.6 1.6 0 0 0 1.4-2.4L14 9.5V3M7.2 15h9.6"/>',
+  book:'<path d="M2.5 5H9a3 3 0 0 1 3 3v12a2.2 2.2 0 0 0-2.2-2.2H2.5zM21.5 5H15a3 3 0 0 0-3 3v12a2.2 2.2 0 0 1 2.2-2.2h7.3z"/>',
+  user:'<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',
+  bell:'<path d="M6 9a6 6 0 0 1 12 0c0 6 2.5 8 2.5 8h-17S6 15 6 9M10.2 20.5a2 2 0 0 0 3.6 0"/>',
+  chev:'<path d="m9 6 6 6-6 6"/>',
+  back:'<path d="m15 6-6 6 6 6"/>',
+  check:'<path d="m5 12.5 4.5 4.5L19 7.5"/>',
+  leaf:'<path d="M5 19C5 10.5 10.5 5 20 4.5 19.5 14 14 19.5 5.5 19.5M5 19l7.5-7.5"/>',
+  drop:'<path d="M12 3s6 6.8 6 11a6 6 0 0 1-12 0c0-4.2 6-11 6-11z"/>',
+  box:'<path d="M3 7.5 12 3l9 4.5v9L12 21l-9-4.5zM3 7.5l9 4.5 9-4.5M12 12v9"/>',
+  wind:'<path d="M3 8h10a3 3 0 1 0-3-3M3 12h15a3 3 0 1 1-3 3M3 16h7"/>',
+  info:'<circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.6v.4"/>',
+  chart:'<path d="M4 4v16h16M8 15l3.5-4 3 2.5L19 8"/>',
+  tag:'<path d="M3 12.5V4h8.5L21 13.5 13.5 21zM7.5 8h.01"/>',
+  clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/>',
+  shield:'<path d="M12 3 20 6v6c0 4.8-3.4 8-8 9-4.6-1-8-4.2-8-9V6z"/><path d="m8.5 12 2.5 2.5 4.5-5"/>',
+  reset:'<path d="M4 12a8 8 0 1 0 2.4-5.7M4 4v4h4"/>',
+  cup:'<path d="M4 8h12v6a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5zM16 10h1.5a2.5 2.5 0 0 1 0 5H16M8 3v2M12 3v2"/>'
+};
+const icon = (n, s = 22) => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${I[n]}</svg>`;
+
+/* Demo data: every number below is simulated for the STEAM Tank prototype */
+const USER = { name:'Marcus', full:'Marcus J.', since:'June 2025', clinic:'Partner community clinic, Newark NJ' };
+const SAMPLES = [
+  { id:'BM-001', date:'Jun 12, 2025', short:'Jun 2025', conc:7.9, mass:352.4 },
+  { id:'BM-002', date:'Dec 9, 2025',  short:'Dec 2025', conc:7.1, mass:318.0 },
+  { id:'BM-003', date:'Jun 10, 2026', short:'Jun 2026', conc:7.4, mass:331.2 },
+  { id:'BM-004', date:'Dec 5, 2026',  short:'Dec 2026', conc:6.8, mass:305.9 }
+];
+const CUR = SAMPLES[3], PREV = SAMPLES[2], RCV = 89;
+const PCT = Math.round((CUR.conc - PREV.conc) / PREV.conc * 100);
+const POLY = [
+  { k:'PE',    n:'Polyethylene',               v:2.1, ai:0.91, note:'fat-signal check passed' },
+  { k:'PET',   n:'Polyethylene terephthalate', v:1.6, ai:0.97 },
+  { k:'PS',    n:'Polystyrene',                v:1.1, ai:0.96 },
+  { k:'PP',    n:'Polypropylene',              v:0.9, ai:0.94 },
+  { k:'PVC',   n:'Polyvinyl chloride',         v:0.6, ai:0.92 },
+  { k:'',      n:'Other polymers',             v:0.5, ai:0.90 }
+];
+const SIZE = [
+  { k:'0.5–1 µm',  n:'Smallest, by O-PTIR', v:2.9 },
+  { k:'1–10 µm',   n:'Small, by Raman',     v:3.1 },
+  { k:'10–100 µm', n:'Larger, by Raman',    v:0.8 }
+];
+const STEPS = [
+  { t:'Sample Registered',      d:'Kit BM-004 activated in the app',         when:'Nov 28 · 9:14 AM',  est:'Nov 28' },
+  { t:'Securely Packaged',      d:'Sealed at partner clinic, tamper ring intact', when:'Nov 30 · 10:02 AM', est:'Nov 30' },
+  { t:'In Transit',             d:'Prepaid medical courier, barcode scanned', when:'Dec 1 · 4:40 PM',   est:'Dec 1–2' },
+  { t:'Received by Laboratory', d:'Seal and label checked at the lab',        when:'Dec 2 · 11:25 AM',  est:'Dec 2–3' },
+  { t:'Analysis Complete',      d:'Py-GC/MS, Raman and AI review',            when:'Dec 5 · 3:10 PM',   est:'Dec 4–6' }
+];
+const STATUS = {
+  awaiting:   { label:'Awaiting Lab Analysis', short:'Awaiting',   cls:'wait', done:2, now:2,  msg:'On its way to our lab' },
+  processing: { label:'Processing',            short:'Processing', cls:'run',  done:4, now:4,  msg:'Lab analysis in progress' },
+  results:    { label:'Results Available',     short:'Results',    cls:'ok',   done:5, now:-1, msg:'Analysis complete' }
+};
+const ARTS = [
+  { id:'food', t:'Food and packaging', ico:'box', min:3,
+    lead:'Plastic containers, wraps and packaging can shed tiny particles into food, especially when they are old, scratched or heated.',
+    body:['Heat matters. In lab tests, microwaving plastic baby-food containers released more than 4 million microplastics and 2 billion nanoplastics from each square centimeter of container in some cases.',
+          'Hot drinks count too. One study found a single plastic tea bag steeped at 95 °C released about 11.6 billion microplastics and 3.1 billion nanoplastics into the cup.',
+          'Scientists are still working out how much of this reaches the body and what it means for health.'],
+    src:'Hussain et al., Environmental Science & Technology, 2023 · Hernandez et al., Environmental Science & Technology, 2019' },
+  { id:'water', t:'Drinking water', ico:'drop', min:2,
+    lead:'Bottled and tap water can both contain plastic particles, and newer imaging tools find far more of the smallest ones.',
+    body:['A 2024 study using laser imaging counted about 240,000 plastic particles per liter of bottled water on average. About 90% were nanoplastics, too small for older tests to see.',
+          'Tap water can contain particles too. Filters differ in what they remove, so check a filter’s label for what it is certified to reduce.',
+          'Refilling a reusable glass or steel bottle is one simple way to use fewer single-use plastic bottles.'],
+    src:'Qian et al., Proceedings of the National Academy of Sciences, 2024' },
+  { id:'home', t:'Household dust and air', ico:'wind', min:2,
+    lead:'Synthetic fabrics, carpets and furniture shed tiny fibers that collect in household dust and indoor air.',
+    body:['Polyester, nylon and acrylic are all plastics. As they wear, they shed fibers that settle into dust.',
+          'People can breathe in or swallow some of this dust, which is one more everyday route of exposure that researchers are studying.',
+          'Dusting with a damp cloth and vacuuming regularly keep household dust down.'],
+    src:'' },
+  { id:'science', t:'What scientists know so far', ico:'info', min:2,
+    lead:'Microplastics have been found in human blood and other tissues. What they do there is still being studied.',
+    body:['Studies have detected plastic particles in human blood and other samples, but labs use different methods, which makes results hard to compare.',
+          'There is no established safe or unsafe level of microplastics in blood yet.',
+          'That is why Beyond Micro reports results as measurements and trends over time, never as a diagnosis.'],
+    src:'Dmitrowicz, Sacharczuk and Skiba, Archives of Toxicology, 2026' }
+];
+const QS = [
+  { id:'bottle',  q:'Single-use water bottles on a typical day', o:['None','1–2','3 or more'] },
+  { id:'heat',    q:'Heating food in plastic containers',        o:['Never','Sometimes','Often'] },
+  { id:'takeout', q:'Takeout or packaged meals',                 o:['Rarely','A few a week','Most days'] },
+  { id:'tea',     q:'Plastic tea bags or hot drinks in plastic cups', o:['Rarely','Sometimes','Daily'] },
+  { id:'dust',    q:'Dusting and vacuuming at home',             o:['Weekly','Monthly','Rarely'] }
+];
+const TIPS = {
+  bottle:  { t:'Refill a glass or steel bottle with tap water', why:'Cuts down on single-use plastic bottles, which studies have found can hold many tiny particles.', tag:'Low cost', ico:'drop', done:'Skipping single-use bottles' },
+  heat:    { t:'Microwave in glass or ceramic, not plastic', why:'Heat makes plastic shed more particles. Move food to a plate or bowl before warming it.', tag:'Free', ico:'box', done:'Not heating food in plastic' },
+  takeout: { t:'Store leftovers in reused glass jars', why:'Pasta-sauce or pickle jars work well and cost nothing. Let hot food cool before it touches plastic.', tag:'Free', ico:'leaf', done:'Rarely eating takeout or packaged meals' },
+  tea:     { t:'Choose loose tea or paper tea bags', why:'Some tea bags are made of plastic mesh. Paper bags or a metal strainer avoid that.', tag:'Low cost', ico:'cup', done:'Few plastic tea bags or cups' },
+  dust:    { t:'Dust with a damp cloth and vacuum weekly', why:'Household dust collects plastic fibers shed by fabrics and furniture.', tag:'Free', ico:'wind', done:'Dusting and vacuuming weekly' }
+};
+const DEF = { ans:{ bottle:1, heat:1, takeout:1, tea:0, dust:1 }, prefs:{ food:true, water:true, home:false, science:true, freeFirst:true } };
+const S = { route:'home', status:'results', chart:'poly', det:false, from:'home', ans:{ ...DEF.ans }, prefs:{ ...DEF.prefs } };
+
+const KEY = 'bm-demo-v1';
+try {
+  const d = JSON.parse(localStorage.getItem(KEY) || 'null');
+  if (d && d.ans) for (const q of QS) { const v = d.ans[q.id]; if (Number.isInteger(v) && v >= 0 && v <= 2) S.ans[q.id] = v; }
+  if (d && d.prefs) for (const k in DEF.prefs) if (typeof d.prefs[k] === 'boolean') S.prefs[k] = d.prefs[k];
+} catch (e) {}
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify({ ans:S.ans, prefs:S.prefs })); } catch (e) {} };
+
+/* Drawings */
+const rng = seed => { let s = seed % 2147483647 || 7; return () => (s = s * 16807 % 2147483647) / 2147483647; };
+const dots = (seed, n, x, y, w, h, cols) => { const r = rng(seed); let o = ''; for (let i = 0; i < n; i++) o += `<circle cx="${(x + r() * w).toFixed(1)}" cy="${(y + r() * h).toFixed(1)}" r="${(1.4 + r() * 2.4).toFixed(1)}" fill="${cols[Math.floor(r() * cols.length)]}" opacity="${(.55 + r() * .45).toFixed(2)}"/>`; return o; };
+const counter = '<rect y="118" width="360" height="40" fill="#0D4F94"/><rect y="114" width="360" height="6" fill="#0B6E93"/>';
+const steam = x => `<path d="M${x} 52c-7-7 7-12 0-19s7-12 0-19" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round"/>`;
+const cup = x => `<g transform="translate(${x} 82)"><path d="M0 0h40v24a12 12 0 0 1-12 12H12A12 12 0 0 1 0 24z" fill="${T}"/><path d="M40 7h5a7 7 0 0 1 0 14h-5" fill="none" stroke="${T}" stroke-width="4"/><path d="M26 0V-10" stroke="#7FA9B3" stroke-width="1.5"/><rect x="21" y="-18" width="10" height="9" rx="1.5" fill="#fff" stroke="#7FA9B3" stroke-width="1.5"/></g>`;
+const box = x => `<g transform="translate(${x} 58)"><path d="M0 14h100l-12 46H12z" fill="#fff" stroke="#BFD9E1" stroke-width="2"/><rect x="-6" y="2" width="112" height="14" rx="3" fill="#F3F8FA" stroke="#BFD9E1" stroke-width="2"/><path d="M30 32h40" stroke="#D4E6EC" stroke-width="3" stroke-linecap="round"/></g>`;
+const bottle = x => `<g transform="translate(${x} 18)"><rect x="14" y="0" width="20" height="11" rx="3" fill="${N}"/><path d="M10 14h28l6 12v68a6 6 0 0 1-6 6H10a6 6 0 0 1-6-6V26z" fill="#C9F1F6" stroke="#7FD3DD" stroke-width="2"/><rect x="4" y="44" width="40" height="22" fill="${C}"/><path d="M12 30v52" stroke="#fff" stroke-width="4" stroke-linecap="round" opacity=".7"/></g>`;
+const svgOpen = h => `<svg viewBox="0 0 360 ${h}" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><rect width="360" height="${h}" fill="#E6FAFA"/>`;
+const SC = {
+  learn: () => `${svgOpen(158)}<rect x="258" y="8" width="84" height="62" rx="8" fill="#fff" stroke="#BFE6EA" stroke-width="4"/><path d="M300 8v62M258 39h84" stroke="#BFE6EA" stroke-width="4"/>${dots(11, 34, 8, 6, 344, 100, [C, C, T, N])}${counter}${bottle(30)}${box(102)}${steam(132)}${steam(162)}${cup(270)}</svg>`,
+  food: () => `${svgOpen(150)}${dots(23, 30, 100, 4, 170, 52, [C, C, T, N])}${counter}<g transform="translate(28 84)"><rect x="0" y="6" width="70" height="28" rx="6" fill="#C9F1F6" stroke="#7FD3DD" stroke-width="2"/><rect x="-4" y="0" width="78" height="9" rx="3" fill="${C}"/></g>${box(128)}${steam(158)}${steam(178)}${steam(198)}${cup(262)}</svg>`,
+  water: () => `${svgOpen(150)}${dots(37, 22, 60, 8, 240, 40, [C, T, N])}${counter}${bottle(96)}<g transform="translate(196 52)"><path d="M0 0h56l-6 66H6z" fill="#fff" fill-opacity=".8" stroke="#7FD3DD" stroke-width="2"/><path d="M3.3 22h49.4l-4 44H7.3z" fill="#A8E8EF"/></g>${dots(41, 14, 208, 80, 34, 32, [N, T])}<path d="M168 60s7 8 7 12a7 7 0 0 1-14 0c0-4 7-12 7-12z" fill="${C}"/></svg>`,
+  home: () => `${svgOpen(150)}<rect x="236" y="12" width="96" height="72" rx="6" fill="#fff" stroke="#BFE6EA" stroke-width="4"/><path d="M284 12v72M236 48h96" stroke="#BFE6EA" stroke-width="4"/><path d="M238 30h92L210 118h-96z" fill="#fff" opacity=".6"/>${dots(53, 38, 120, 24, 200, 90, [C, C, T, N])}<rect y="118" width="360" height="32" fill="#0B6E93"/><g transform="translate(26 62)"><rect x="6" y="0" width="112" height="36" rx="12" fill="${N}"/><rect x="0" y="26" width="124" height="24" rx="8" fill="#1663AE"/><rect x="-8" y="18" width="18" height="34" rx="7" fill="${N}"/><rect x="114" y="18" width="18" height="34" rx="7" fill="${N}"/><rect x="6" y="50" width="6" height="6" fill="#06325F"/><rect x="112" y="50" width="6" height="6" fill="#06325F"/></g></svg>`,
+  science: () => `${svgOpen(150)}<defs><clipPath id="lens"><circle cx="214" cy="68" r="34"/></clipPath></defs><path d="M130 18s38 44 38 70a38 38 0 0 1-76 0c0-26 38-70 38-70z" fill="#C8423B"/><path d="M114 86a18 18 0 0 0 12 18" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" opacity=".5"/><circle cx="214" cy="68" r="34" fill="#fff"/><g clip-path="url(#lens)">${dots(67, 26, 180, 34, 68, 68, [C, T, N, '#C8423B'])}</g><circle cx="214" cy="68" r="34" fill="none" stroke="${N}" stroke-width="8"/><path d="M239 93l26 26" stroke="${N}" stroke-width="12" stroke-linecap="round"/></svg>`
+};
+const MARK = `<svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><circle cx="15" cy="15" r="14" fill="${N}"/><circle cx="10" cy="11" r="3" fill="${C}"/><circle cx="19" cy="9" r="1.8" fill="#fff"/><circle cx="20" cy="18" r="3.6" fill="#3FD3C4"/><circle cx="11" cy="20" r="2" fill="#fff"/></svg>`;
+const VIAL = `<svg class="vial" width="54" height="98" viewBox="0 0 54 98" aria-hidden="true"><rect x="11" y="0" width="32" height="15" rx="3" fill="#06213F"/><path d="M16 4v8M21.5 4v8M27 4v8M32.5 4v8M38 4v8" stroke="#2A4D73" stroke-width="1.5"/><rect x="13" y="15" width="28" height="4" fill="${C}"/><rect x="6" y="19" width="42" height="77" rx="13" fill="#fff" fill-opacity=".16" stroke="#fff" stroke-opacity=".55" stroke-width="1.5"/><rect x="8.5" y="56" width="37" height="37.5" rx="11" fill="#C8423B"/><rect x="6" y="27" width="42" height="23" fill="#F3F8FA"/><text x="27" y="35" text-anchor="middle" font-size="7" font-weight="700" fill="${N}" font-family="Montserrat,sans-serif">BM-004</text><g fill="#0B2540"><rect x="10" y="38" width="1.5" height="9"/><rect x="13" y="38" width="3" height="9"/><rect x="17.5" y="38" width="1" height="9"/><rect x="20" y="38" width="2" height="9"/><rect x="23.5" y="38" width="1" height="9"/><rect x="26" y="38" width="3" height="9"/><rect x="30.5" y="38" width="1.5" height="9"/><rect x="33.5" y="38" width="1" height="9"/><rect x="36" y="38" width="2.5" height="9"/><rect x="40" y="38" width="1.5" height="9"/></g><path d="M44 60h-3M44 68h-3M44 76h-3M44 84h-3" stroke="#fff" stroke-opacity=".7" stroke-width="1.2"/></svg>`;
+const barcode = id => { let s = 0; for (const ch of id) s = (s * 31 + ch.charCodeAt(0)) % 2147483647; const r = rng(s); let x = 0, o = ''; while (x < 236) { const w = 1 + Math.floor(r() * 3); if (r() > .35) o += `<rect x="${x}" y="0" width="${w}" height="44" fill="#0B2540"/>`; x += w + 1; } return `<svg class="bc" viewBox="0 0 240 44" preserveAspectRatio="none" aria-hidden="true">${o}</svg><p class="bcid">${id}</p>`; };
+const spark = () => { const lo = 5, hi = 9, w = 110, h = 40; const pts = SAMPLES.map((s, i) => [4 + i * (w - 8) / (SAMPLES.length - 1), 4 + (h - 8) * (hi - s.conc) / (hi - lo)]); const L = pts[pts.length - 1]; return `<svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" aria-hidden="true"><polyline points="${pts.map(p => p[0].toFixed(1) + ',' + p[1].toFixed(1)).join(' ')}" fill="none" stroke="${N}" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="${L[0].toFixed(1)}" cy="${L[1].toFixed(1)}" r="4.5" fill="${T}"/></svg>`; };
+
+/* Screens */
+const fmt = v => v.toFixed(1);
+const chip = (st, dark) => `<span class="chip ${st.cls}${dark ? ' dk' : ''}"><i class="dot"></i>${st.label}</span>`;
+const disc = () => `<p class="note">${icon('shield', 18)}<span><b>Simulated demonstration data.</b> Beyond Micro is a student concept, not a validated medical test. These numbers can’t show whether someone is healthy or unhealthy, and no safe level has been established.</span></p>`;
+const qa = (go, ic, t, s) => `<button class="qab" data-go="${go}"><span class="ico">${icon(ic)}</span><span class="qt">${t}</span><span class="qs">${s}</span></button>`;
+const trend = `${PCT < 0 ? 'Down' : 'Up'} ${Math.abs(PCT)}% vs ${PREV.id}`;
+
+function vHome() {
+  const st = STATUS[S.status], res = S.status === 'results';
+  return `<div class="stack">
+    <div class="hello"><h1 class="h1">Welcome to Beyond Micro.</h1><p class="muted">Hi ${USER.name}, here’s your latest sample.</p></div>
+    <section class="hero">
+      <div class="hrow"><div><p class="hl">Current sample</p><p class="hid">${CUR.id}</p>${chip(st, true)}</div>${VIAL}</div>
+      <div class="prog" aria-hidden="true">${STEPS.map((_, i) => `<i class="${i < st.done ? 'on' : i === st.now ? 'now' : ''}"></i>`).join('')}</div>
+      <p class="hl">${res ? 'All 5 steps complete' : `Step ${st.now + 1} of 5 · ${st.msg}`}</p>
+      ${res ? `<button class="btn light" data-go="results">View results ${icon('chev', 18)}</button>` : `<button class="btn light" data-go="track">Track sample ${icon('chev', 18)}</button>`}
+    </section>
+    ${res ? `<button class="card lat" data-go="results"><span class="lrow"><span class="lbl">Latest result</span><span class="sim">Simulated</span></span><span class="lrow2"><span><span class="lv">${fmt(CUR.conc)}</span> <span class="unit">particles/mL</span></span>${spark()}</span><span class="muted">${trend} · within normal variation</span></button>` : ''}
+    <div class="qa">
+      ${qa('track', 'truck', 'Track sample', 'Five-step timeline')}
+      ${qa('guide', 'leaf', 'My habits', 'Everyday tips')}
+      ${qa('learn', 'book', 'Learn', 'Where plastics come from')}
+      ${qa('profile', 'chart', 'History', 'Four samples so far')}
+    </div>
+    <section class="card comm"><span class="ico teal">${icon('tag')}</span><div><p class="h3">Community price program</p><p class="muted">Enrolled · $49 per test and a free blood draw at partner community clinics.</p></div></section>
+    <p class="foot">${icon('info', 16)}<span>Concept demo. All results are simulated and this is not a validated medical test.</span></p>
+  </div>`;
+}
+
+function vTrack() {
+  const st = STATUS[S.status];
+  return `<div class="stack">
+    <section class="card">
+      <div class="lrow"><div><p class="lbl">Sample ID</p><p class="tid">${CUR.id}</p></div>${chip(st)}</div>
+      ${barcode(CUR.id)}
+      <dl class="meta">
+        <div><dt>Collected at</dt><dd>${USER.clinic}</dd></div>
+        <div><dt>Kit</dt><dd>Sealed vial in a recycled box</dd></div>
+        <div><dt>Courier</dt><dd>Prepaid medical courier</dd></div>
+        <div><dt>Lab tests</dt><dd>Py-GC/MS, Raman, AI review</dd></div>
+      </dl>
+    </section>
+    <section class="card"><h2 class="h2">Status timeline</h2>
+      <ol class="tl">${STEPS.map((s, i) => { const done = i < st.done, now = i === st.now; return `<li class="${done ? 'done' : now ? 'now' : ''}"><span class="mk">${done ? icon('check', 16) : ''}</span><div><p class="st">${s.t}</p><p class="sd">${s.d}</p><p class="swh${done ? '' : ' est'}">${done ? s.when : now ? 'In progress · estimated update ' + s.est : 'Estimated ' + s.est}</p></div></li>`; }).join('')}</ol>
+      <p class="note">${icon('clock', 18)}<span>Times for upcoming steps are estimates from typical courier and lab schedules, not guarantees.</span></p>
+    </section>
+  </div>`;
+}
+
+function vResults() {
+  if (S.status !== 'results') {
+    const st = STATUS[S.status];
+    return `<div class="stack"><section class="card empty"><span class="ico big">${icon('flask', 30)}</span><h2 class="h2">Results aren’t ready yet</h2><p class="muted">Sample ${CUR.id} is at the “${st.label}” stage. You’ll get a notification when analysis is complete.</p><button class="btn pri" data-go="track">Track sample</button></section>${disc()}</div>`;
+  }
+  const rows = S.chart === 'poly' ? POLY : SIZE, max = Math.max(...rows.map(r => r.v));
+  return `<div class="stack">
+    <section class="card">
+      <div class="lrow"><span class="lbl">Particle concentration</span><span class="sim">Simulated data</span></div>
+      <p class="bigrow"><span class="big">${fmt(CUR.conc)}</span><span class="unit">particles<br>per mL</span></p>
+      <p class="muted">Sample ${CUR.id} · Analyzed ${CUR.date}</p>
+      <div class="delta"><span class="dv">${PCT < 0 ? '↓' : '↑'} ${Math.abs(PCT)}%</span><span>vs ${PREV.id} (${fmt(PREV.conc)}). Within normal measurement variation: a change has to pass ${RCV}% to count as real.</span></div>
+    </section>
+    <section class="card">
+      <h2 class="h2">What the particles are</h2>
+      <div class="seg" role="group" aria-label="Group results"><button data-chart="poly" aria-pressed="${S.chart === 'poly'}">By polymer</button><button data-chart="size" aria-pressed="${S.chart === 'size'}">By size</button></div>
+      <div class="bars">${rows.map(r => `<div class="bar"><p class="nm">${r.n}${r.k ? `<small>${r.k}</small>` : ''}</p><p class="v">${fmt(r.v)}<small> /mL</small></p><div class="tr"><div class="fl" style="width:${(r.v / max * 100).toFixed(1)}%"></div></div>${r.ai ? `<p class="ai">AI score ${r.ai.toFixed(2)}${r.note ? ' · ' + r.note : ''}</p>` : ''}</div>`).join('')}</div>
+      <p class="muted sm">${S.chart === 'poly' ? 'The AI score is how sure our model is about each plastic type. Only signals scoring 0.90 or higher are counted.' : 'O-PTIR microscopy measures the smallest particles; Raman microscopy measures the larger ones.'}</p>
+    </section>
+    <details class="card det" id="det"${S.det ? ' open' : ''}><summary><span class="h2">How this result was calculated</span>${icon('chev', 20)}</summary>
+      <dl class="calc">
+        <div><dt>Polymer mass (Py-GC/MS)</dt><dd>${fmt(CUR.mass)} ng/mL</dd></div>
+        <div><dt>Corrections</dt><dd>Lab blank subtracted, 85% recovery</dd></div>
+        <div><dt>Blood volume estimate</dt><dd>5.32 L (Nadler formula)</dd></div>
+        <div><dt>Total in bloodstream</dt><dd>≈ 1.6 mg</dd></div>
+      </dl>
+      <p class="fx">C = (m − b) ÷ (R × V)<br>M = C × TBV</p>
+    </details>
+    ${disc()}
+    <button class="btn pri" data-go="guide">See everyday exposure tips ${icon('chev', 18)}</button>
+  </div>`;
+}
+
+function vLearn() {
+  const arts = [...ARTS].sort((a, b) => (S.prefs[b.id] ? 1 : 0) - (S.prefs[a.id] ? 1 : 0));
+  return `<div class="stack">
+    <section class="card lh"><div class="scene">${SC.learn()}</div><div class="lhx"><h2 class="h2b">Where microplastics come from</h2><p class="muted">Tiny plastic particles reach people through everyday food, water and air. Tap a topic to read more.</p></div></section>
+    <div class="alist">${arts.map(a => `<button class="acard" data-go="article-${a.id}"><span class="ico">${icon(a.ico)}</span><span class="atx"><span class="at">${a.t}</span><span class="al">${a.lead}</span><span class="am">${a.min} min read${S.prefs[a.id] ? ' · <b>In your topics</b>' : ''}</span></span>${icon('chev', 18)}</button>`).join('')}</div>
+    <button class="cta" data-go="guide"><span class="ico teal">${icon('leaf')}</span><span class="atx"><span class="at">Check your everyday habits</span><span class="al">Five quick questions, personal tips</span></span>${icon('chev', 18)}</button>
+  </div>`;
+}
+
+function vArticle(id) {
+  const a = ARTS.find(x => x.id === id) || ARTS[0];
+  return `<article class="stack art">
+    <div class="ahero">${SC[a.id]()}</div>
+    <div><p class="am">${a.min} min read</p><h2 class="h1 sm">${a.t}</h2></div>
+    <p class="lead">${a.lead}</p>
+    ${a.body.map(p => `<p>${p}</p>`).join('')}
+    ${a.src ? `<p class="src">Source: ${a.src}</p>` : ''}
+    <p class="note">${icon('info', 18)}<span>Educational information only. Research on microplastics and health is ongoing.</span></p>
+    <button class="btn out" data-go="guide">Check my habits</button>
+  </article>`;
+}
+
+function vGuide() {
+  const good = QS.filter(q => S.ans[q.id] === 0);
+  const tips = QS.filter(q => S.ans[q.id] > 0).map(q => TIPS[q.id]);
+  if (S.prefs.freeFirst) tips.sort((a, b) => (b.tag === 'Free') - (a.tag === 'Free'));
+  const n = good.length, R = 30, Cc = 2 * Math.PI * R;
+  return `<div class="stack">
+    <p class="muted">Answer five quick questions about everyday habits. Your tips update as you go.</p>
+    <section class="card qs">${QS.map(q => `<div class="qq"><p class="q">${q.q}</p><div class="opts" role="group" aria-label="${q.q}">${q.o.map((o, i) => `<button data-ans="${q.id}:${i}" aria-pressed="${S.ans[q.id] === i}">${o}</button>`).join('')}</div></div>`).join('')}</section>
+    <section class="card">
+      <div class="ring"><svg width="76" height="76" viewBox="0 0 76 76" aria-hidden="true"><circle cx="38" cy="38" r="${R}" fill="none" stroke="#E3EEF2" stroke-width="8"/>${n ? `<circle cx="38" cy="38" r="${R}" fill="none" stroke="${T}" stroke-width="8" stroke-linecap="round" stroke-dasharray="${(Cc * n / 5).toFixed(1)} ${Cc.toFixed(1)}" transform="rotate(-90 38 38)"/>` : ''}</svg><span class="rn">${n}/5</span><div><p class="h3">Lower-plastic habits you already have</p><p class="muted">${tips.length ? `${tips.length} easy ${tips.length > 1 ? 'swaps' : 'swap'} below` : 'You’re already doing all five'}</p></div></div>
+      ${tips.map(t => `<div class="tip"><span class="ico">${icon(t.ico)}</span><div><p class="tt">${t.t}<span class="tag${t.tag === 'Free' ? '' : ' lc'}">${t.tag}</span></p><p class="muted">${t.why}</p></div></div>`).join('')}
+      ${good.length ? `<div class="done"><p class="lbl">Already doing</p>${good.map(q => `<p class="dn">${icon('check', 16)}${TIPS[q.id].done}</p>`).join('')}</div>` : ''}
+    </section>
+    <p class="note">${icon('info', 18)}<span>These are general educational suggestions. They are not proven to lower the amount of microplastics measured in your blood.</span></p>
+    <button class="btn pri" data-act="save">Save to my preferences</button>
+  </div>`;
+}
+
+function vProfile() {
+  const P = [['food', 'Food and packaging'], ['water', 'Drinking water'], ['home', 'Household dust and air'], ['science', 'Research updates'], ['freeFirst', 'Show free tips first']];
+  return `<div class="stack">
+    <section class="card user"><span class="av">MJ</span><div><p class="h3">${USER.full}</p><p class="muted">Member since ${USER.since}</p><span class="chip ok"><i class="dot"></i>Community price · Enrolled</span></div></section>
+    <section class="card">
+      <div class="lrow"><h2 class="h2">Sample history</h2><span class="sim">Simulated</span></div>
+      <p class="muted">Particles per mL. Changes so far are within normal measurement variation.</p>
+      <div class="fig" id="hist" role="img" aria-label="Line chart of particles per mL: BM-001 7.9, BM-002 7.1, BM-003 7.4, BM-004 6.8"></div>
+      <div class="hist">${[...SAMPLES].reverse().map((s, i) => `<div class="hrow2"><span class="hid2">${s.id}</span><span class="muted">${s.date}</span><span class="hv">${fmt(s.conc)}<small> /mL</small></span>${i === 0 ? '<span class="tag">Latest</span>' : '<span></span>'}</div>`).join('')}</div>
+    </section>
+    <section class="card"><h2 class="h2">Educational preferences</h2><p class="muted">Topics you see first in Learn and in your tips.</p>
+      ${P.map(([k, l]) => `<div class="pref"><span>${l}</span><button class="sw" role="switch" aria-checked="${!!S.prefs[k]}" aria-label="${l}" data-pref="${k}"></button></div>`).join('')}
+    </section>
+    <section class="card"><h2 class="h2">Demo settings</h2><p class="muted">Change the sample status to show each stage of the journey.</p>
+      <div class="seg" role="group" aria-label="Sample status">${Object.entries(STATUS).map(([k, v]) => `<button data-status="${k}" aria-pressed="${S.status === k}">${v.short}</button>`).join('')}</div>
+      <button class="btn out" data-act="reset">${icon('reset', 18)} Reset demo</button>
+    </section>
+    <p class="note">${icon('shield', 18)}<span>Beyond Micro is a student concept for STEAM Tank. It is not a validated medical test, demo results are simulated, and no real blood or health information is collected.</span></p>
+  </div>`;
+}
+
+function drawHist() {
+  const el = $('#hist'); if (!el) return;
+  const W = el.clientWidth, H = el.clientHeight; if (!W) return;
+  const m = { l:30, r:30, t:26, b:44 }, lo = 5, hi = 9, n = SAMPLES.length;
+  const x = i => m.l + (W - m.l - m.r) * i / (n - 1), y = v => m.t + (H - m.t - m.b) * (hi - v) / (hi - lo);
+  let g = '';
+  for (let v = lo; v <= hi; v++) g += `<line x1="${m.l}" x2="${W - m.r + 12}" y1="${y(v)}" y2="${y(v)}" stroke="#E3EEF2"/><text x="${m.l - 10}" y="${y(v) + 4}" text-anchor="end">${v}</text>`;
+  const pts = SAMPLES.map((s, i) => [x(i), y(s.conc)]);
+  const line = pts.map((p, i) => (i ? 'L' : 'M') + p[0].toFixed(1) + ' ' + p[1].toFixed(1)).join('');
+  g += `<path d="${line}L${pts[n - 1][0].toFixed(1)} ${y(lo)}L${pts[0][0].toFixed(1)} ${y(lo)}Z" fill="${C}" opacity=".14"/><path d="${line}" fill="none" stroke="${N}" stroke-width="2.5" stroke-linejoin="round"/>`;
+  g += SAMPLES.map((s, i) => { const L = i === n - 1; return `<circle cx="${pts[i][0]}" cy="${pts[i][1]}" r="${L ? 6 : 4.5}" fill="${L ? T : '#fff'}" stroke="${L ? T : N}" stroke-width="2.5"/><text x="${pts[i][0]}" y="${pts[i][1] - 13}" text-anchor="middle" class="pv${L ? ' on' : ''}">${fmt(s.conc)}</text><text x="${pts[i][0]}" y="${H - 24}" text-anchor="middle" class="xl">${s.id}</text><text x="${pts[i][0]}" y="${H - 7}" text-anchor="middle">${s.short}</text>`; }).join('');
+  el.innerHTML = `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">${g}</svg>`;
+}
+
+/* Navigation */
+const ROUTES = ['home', 'track', 'results', 'learn', 'guide', 'profile', ...ARTS.map(a => 'article-' + a.id)];
+const TABS = [['home', 'Home', 'home'], ['track', 'Track', 'truck'], ['results', 'Results', 'flask'], ['learn', 'Learn', 'book'], ['profile', 'Profile', 'user']];
+const TITLES = { track:'Sample tracking', results:'Lab results', learn:'Learn', guide:'Personalized guidance', profile:'Profile' };
+const tabOf = r => (r === 'guide' || r.startsWith('article')) ? 'learn' : r;
+const fromHash = () => { const h = location.hash.slice(1); return ROUTES.includes(h) ? h : 'home'; };
+
+function header(r) {
+  if (r === 'home') return `<div class="logo">${MARK}<span class="word"><span class="b">Beyond</span> <span class="m">Micro</span></span></div><button class="ib" data-act="bell" aria-label="Notifications">${icon('bell')}${S.status === 'results' ? '<i class="bdot"></i>' : ''}</button>`;
+  const back = r === 'guide' ? (S.from && S.from !== 'guide' ? S.from : 'learn') : r.startsWith('article') ? 'learn' : null;
+  const ttl = r.startsWith('article') ? 'Learn' : TITLES[r];
+  return `${back ? `<button class="ib" data-go="${back}" aria-label="Back">${icon('back')}</button>` : ''}<h1 class="ttl">${ttl}</h1>${r === 'results' && S.status === 'results' ? '<span class="sim">Simulated</span>' : ''}`;
+}
+
+let histRO = null;
+function render(top) {
+  const r = S.route, v = $('#view'), y = v.scrollTop;
+  $('#top').innerHTML = header(r);
+  v.innerHTML = r === 'home' ? vHome() : r === 'track' ? vTrack() : r === 'results' ? vResults() : r === 'learn' ? vLearn() : r === 'guide' ? vGuide() : r === 'profile' ? vProfile() : vArticle(r.slice(8));
+  v.scrollTop = top ? 0 : y;
+  $('#tabs').innerHTML = TABS.map(([k, l, ic]) => `<button data-go="${k}"${tabOf(r) === k ? ' aria-current="page"' : ''}>${icon(ic, 24)}<span>${l}</span></button>`).join('');
+  document.querySelectorAll('#jump [data-go]').forEach(b => b.setAttribute('aria-current', String(b.dataset.go === r)));
+  document.querySelectorAll('#sideStatus [data-status]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.status === S.status)));
+  if (histRO) { histRO.disconnect(); histRO = null; }
+  const h = $('#hist'); if (h) { histRO = new ResizeObserver(drawHist); histRO.observe(h); }
+}
+
+function go(r) {
+  if (!ROUTES.includes(r)) return;
+  if (r === 'guide' && S.route !== 'guide') S.from = S.route;
+  if (location.hash.slice(1) === r) { S.route = r; render(true); } else location.hash = r;
+}
+window.addEventListener('hashchange', () => { const r = fromHash(); if (r !== S.route) { if (r === 'guide' && S.route !== 'guide') S.from = S.route; S.route = r; render(true); } });
+
+let toastT = 0;
+function toast(msg) { const t = $('#toast'); t.innerHTML = `${icon('check', 18)}<span></span>`; t.querySelector('span').textContent = msg; t.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => { t.hidden = true; }, 2600); }
+function setStatus(k) { if (!STATUS[k]) return; const was = S.status; S.status = k; render(false); if (k === 'results' && was !== 'results') toast(`Results available for ${CUR.id}`); }
+
+document.addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  const d = b.dataset;
+  if (d.go) return go(d.go);
+  if (d.status) return setStatus(d.status);
+  if (d.chart) { S.chart = d.chart; return render(false); }
+  if (d.ans) { const [q, i] = d.ans.split(':'); S.ans[q] = +i; save(); return render(false); }
+  if (d.pref) { S.prefs[d.pref] = !S.prefs[d.pref]; save(); return render(false); }
+  if (d.act === 'save') { save(); return toast('Saved to your preferences'); }
+  if (d.act === 'reset') { S.ans = { ...DEF.ans }; S.prefs = { ...DEF.prefs }; S.status = 'results'; S.chart = 'poly'; S.det = false; save(); render(false); return toast('Demo reset'); }
+  if (d.act === 'bell') return toast(S.status === 'results' ? `Results available for ${CUR.id}` : `${CUR.id}: ${STATUS[S.status].label}`);
+});
+document.addEventListener('toggle', e => { if (e.target.id === 'det') S.det = e.target.open; }, true);
+
+const wrap = $('#phwrap');
+function fit() {
+  if (innerWidth <= 600) { wrap.style.removeProperty('--s'); return; }
+  const gut = Math.max(innerWidth * .05, 16) * 2;
+  const side = innerWidth >= 900 ? 340 + Math.min(72, Math.max(32, innerWidth * .05)) : 0;
+  const s = Math.max(.5, Math.min(1, (innerHeight - 48) / 868, (innerWidth - gut - side) / 414));
+  wrap.style.setProperty('--s', s.toFixed(3));
+}
+addEventListener('resize', fit);
+S.route = fromHash();
+fit();
+render(true);
+}
+</script>
